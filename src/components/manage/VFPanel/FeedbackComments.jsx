@@ -131,7 +131,6 @@ const FeedbackComments = ({
   filters: panelFilters,
   setFilters: setPanelFilters,
 }) => {
-  console.log(panelFilters);
   const intl = useIntl();
   const dispatch = useDispatch();
   const moment = Moment.default;
@@ -210,20 +209,29 @@ const FeedbackComments = ({
     dispatch(updateFeedbackList(feedbacks));
   };
   useEffect(() => {
-    if (!updateFeedbackListResult.loading && updateFeedbackListResult.loaded) {
+    if (
+      open &&
+      !updateFeedbackListResult.loading &&
+      updateFeedbackListResult.loaded
+    ) {
       loadCommentsData();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [updateFeedbackListResult.loaded]);
 
+  // Load comments only when the modal is open (and when paging/sort/filters
+  // change while it is open), not for every row on panel render.
   useEffect(() => {
-    loadCommentsData();
-  }, [currentPage, sort, filters]);
+    if (open) {
+      loadCommentsData();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, currentPage, sort, filters]);
 
   return (
     <>
       <Modal
         onClose={close}
-        onOpen={loadCommentsData}
         open={open}
         id="feedback-comments-modal"
         trigger={
